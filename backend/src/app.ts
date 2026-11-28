@@ -1,6 +1,6 @@
 import express, { type Express, type Request, type Response } from "express";
 import db from "./db";
-import { listTransactions } from "./transactionRepository";
+import { listTransactions, createTransaction } from "./transactionRepository";
 
 const app: Express = express();
 
@@ -17,12 +17,16 @@ app.get("/api/transactions", (req: Request, res: Response) => {
 
 app.post("/api/transactions", (req: Request, res: Response) => {
   const { type, amount_cents, description, date } = req.body;
-  const result = db
-    .prepare(
-      "INSERT INTO transactions (user_id, type, amount_cents, description, date) VALUES (?, ?, ?, ?, ?)",
-    )
-    .run(1, type, amount_cents, description, date);
-  res.status(201).json({ id: result.lastInsertRowid });
+
+  const id = createTransaction({
+    user_id: 1,
+    type,
+    amount_cents,
+    description,
+    date,
+  });
+
+  res.status(201).json({ id });
 });
 
 app.get("/api/summary", (req: Request, res: Response) => {
