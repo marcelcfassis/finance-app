@@ -1,5 +1,6 @@
 import express, { type Express, type Request, type Response } from "express";
 import db from "./db";
+import { listTransactions } from "./transactionRepository";
 
 const app: Express = express();
 
@@ -10,7 +11,7 @@ app.get("/api/health", (req: Request, res: Response) => {
 });
 
 app.get("/api/transactions", (req: Request, res: Response) => {
-  const rows = db.prepare("SELECT * FROM transactions").all();
+  const rows = listTransactions();
   res.json(rows);
 });
 
