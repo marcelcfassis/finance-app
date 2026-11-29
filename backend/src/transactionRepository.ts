@@ -18,3 +18,17 @@ export function createTransaction(
 
   return Number(result.lastInsertRowid);
 }
+
+export function getSummaryTotals(): {
+  income: number;
+  expense: number;
+} {
+  return db
+    .prepare<[], { income: number; expense: number }>(
+      `SELECT
+        COALESCE(SUM(CASE WHEN type = 'income' THEN amount_cents END), 0) AS income,
+        COALESCE(SUM(CASE WHEN type = 'expense' THEN amount_cents END), 0) AS expense
+      FROM transactions`,
+    )
+    .get()!;
+}
