@@ -1,9 +1,13 @@
 import { useState, useEffect } from "react";
 import Summary from "./Summary";
 import formatCurrency from "./format";
+import { apiFetch } from "./api";
+import { AuthProvider, useAuth } from "./AuthContext";
+import LoginPage from "./LoginPage";
 import type { SummaryData, TransactionType, Transaction } from "./types";
 
-function App() {
+function Dashboard() {
+  const { logout } = useAuth();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [description, setDescription] = useState("");
   const [type, setType] = useState<TransactionType>("expense");
@@ -21,22 +25,21 @@ function App() {
   }, []);
 
   function loadTransactions() {
-    fetch("/api/transactions")
+    apiFetch("/api/transactions")
       .then((res) => res.json())
       .then((data) => setTransactions(data));
   }
 
   function loadSummary() {
-    fetch("/api/summary")
+    apiFetch("/api/summary")
       .then((res) => res.json())
       .then((data) => setSummary(data));
   }
 
   function handleSubmit() {
     const amount_cents = Math.round(Number(amount) * 100);
-    fetch("/api/transactions", {
+    apiFetch("/api/transactions", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ type, amount_cents, description, date }),
     }).then(() => {
       loadTransactions();
@@ -50,6 +53,7 @@ function App() {
   return (
     <div>
       <h1>Finance App</h1>
+      <button onClick={logout}>Sair</button>
       <input
         value={description}
         onChange={(e) => setDescription(e.target.value)}
@@ -89,6 +93,19 @@ function App() {
         balance={summary.balance}
       />
     </div>
+  );
+}
+
+function AppRoutes() {
+  const { token } = useAuth();
+  return token ? <Dashboard /> : <LoginPage />;
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AppRoutes />
+    </AuthProvider>
   );
 }
 
