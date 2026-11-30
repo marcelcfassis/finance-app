@@ -132,3 +132,22 @@ describe("POST /api/auth/login", () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe("POST /api/transactions validation", () => {
+  it("responds 400 with details when amount is invalid", async () => {
+    const token = await tokenFor("validacao@teste.com");
+    const res = await request(app)
+      .post("/api/transactions")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        type: "expense",
+        amount_cents: -10,
+        description: "Mercado",
+        date: "2026-11-15",
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe("VALIDATION_ERROR");
+    expect(res.body.details.amount_cents).toBeDefined();
+  });
+});
