@@ -96,6 +96,16 @@ Cada item tem uma pergunta que o Marcel deve saber responder com o código deste
 - **Testes:** pirâmide de testes, o que um teste de contrato garante, por que testar o comportamento e não a implementação.
 - **Front:** estado com Context + useReducer, separação entre estado e apresentação, como o token entra nas chamadas.
 
+## Linha de chegada deste projeto
+
+O projeto termina quando estes três itens estiverem prontos:
+
+1. **Branch `feat/frontend-auth` unida ao `main`**, depois de testar login e dashboard no navegador.
+2. **Dados de teste migrados** (6 transações com `user_id = 1`) para a conta real do Marcel, ou apagados.
+3. **README curto**: como rodar, a arquitetura em três camadas e as decisões principais (bcrypt, JWT, validação, handler central de erros).
+
+Fica para o próximo projeto, feito do zero com o Marcel decidindo e o mentor perguntando: idempotência (`Idempotency-Key`), timing attack no login, cookie `httpOnly` no lugar do `localStorage`, e a separação de pastas por funcionalidade.
+
 ## Observações sobre o Marcel
 
 - Tem experiência sólida em produto e em desenvolvimento; quer chegar atualizado na entrevista, não aprender a programar do zero.
