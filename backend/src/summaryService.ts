@@ -1,6 +1,6 @@
 import { getSummaryTotals } from "./transactionRepository";
 
-export function getSummary() {
-  const { income, expense } = getSummaryTotals();
+export function getSummary(userId: number) {
+  const { income, expense } = getSummaryTotals(userId);
   return { income, expense, balance: income - expense };
 }

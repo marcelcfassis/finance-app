@@ -1,8 +1,13 @@
 import db from "./db";
 import type { TransactionRow } from "./types";
 
-export function listTransactions() {
-  return db.prepare<[], TransactionRow>("SELECT * FROM transactions").all();
+export function listTransactions(userId: number) {
+  return db
+    .prepare<
+      [number],
+      TransactionRow
+    >("SELECT * FROM transactions WHERE user_id = ?")
+    .all(userId);
 }
 
 export function createTransaction(
@@ -19,16 +24,16 @@ export function createTransaction(
   return Number(result.lastInsertRowid);
 }
 
-export function getSummaryTotals(): {
+export function getSummaryTotals(userId: number): {
   income: number;
   expense: number;
 } {
   return db
-    .prepare<[], { income: number; expense: number }>(
+    .prepare<[number], { income: number; expense: number }>(
       `SELECT
         COALESCE(SUM(CASE WHEN type = 'income' THEN amount_cents END), 0) AS income,
         COALESCE(SUM(CASE WHEN type = 'expense' THEN amount_cents END), 0) AS expense
-      FROM transactions`,
+      FROM transactions WHERE user_id = ?`,
     )
-    .get()!;
+    .get(userId)!;
 }

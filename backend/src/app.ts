@@ -3,6 +3,7 @@ import { listTransactions, createTransaction } from "./transactionRepository";
 import { getSummary } from "./summaryService";
 import { register, login } from "./authService";
 import { EmailAlreadyExistsError, InvalidCredentialsError } from "./errors";
+import { requireAuth } from "./authMiddleware";
 
 const app: Express = express();
 
@@ -12,16 +13,16 @@ app.get("/api/health", (req: Request, res: Response) => {
   res.status(200).json({ status: "ok" });
 });
 
-app.get("/api/transactions", (req: Request, res: Response) => {
-  const rows = listTransactions();
+app.get("/api/transactions", requireAuth, (req: Request, res: Response) => {
+  const rows = listTransactions(res.locals.userId);
   res.json(rows);
 });
 
-app.post("/api/transactions", (req: Request, res: Response) => {
+app.post("/api/transactions", requireAuth, (req: Request, res: Response) => {
   const { type, amount_cents, description, date } = req.body;
 
   const id = createTransaction({
-    user_id: 1,
+    user_id: res.locals.userId,
     type,
     amount_cents,
     description,
@@ -48,8 +49,8 @@ app.post("/api/auth/register", async (req: Request, res: Response) => {
   }
 });
 
-app.get("/api/summary", (req: Request, res: Response) => {
-  res.json(getSummary());
+app.get("/api/summary", requireAuth, (req: Request, res: Response) => {
+  res.json(getSummary(res.locals.userId));
 });
 
 app.post("/api/auth/login", async (req: Request, res: Response) => {
