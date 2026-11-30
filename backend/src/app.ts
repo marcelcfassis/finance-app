@@ -1,6 +1,8 @@
 import express, { type Express, type Request, type Response } from "express";
 import { listTransactions, createTransaction } from "./transactionRepository";
 import { getSummary } from "./summaryService";
+import { register, login } from "./authService";
+import { EmailAlreadyExistsError, InvalidCredentialsError } from "./errors";
 
 const app: Express = express();
 
@@ -29,8 +31,42 @@ app.post("/api/transactions", (req: Request, res: Response) => {
   res.status(201).json({ id });
 });
 
+app.post("/api/auth/register", async (req: Request, res: Response) => {
+  const { email, password } = req.body;
+
+  try {
+    const id = await register(email, password);
+    res.status(201).json({ id });
+  } catch (err) {
+    if (err instanceof EmailAlreadyExistsError) {
+      res
+        .status(409)
+        .json({ code: "EMAIL_ALREADY_EXISTS", message: err.message });
+      return;
+    }
+    throw err;
+  }
+});
+
 app.get("/api/summary", (req: Request, res: Response) => {
   res.json(getSummary());
+});
+
+app.post("/api/auth/login", async (req: Request, res: Response) => {
+  const { email, password } = req.body;
+
+  try {
+    const token = await login(email, password);
+    res.status(200).json({ token });
+  } catch (err) {
+    if (err instanceof InvalidCredentialsError) {
+      res
+        .status(401)
+        .json({ code: "INVALID_CREDENTIALS", message: err.message });
+      return;
+    }
+    throw err;
+  }
 });
 
 export default app;

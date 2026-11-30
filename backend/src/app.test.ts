@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import request from "supertest";
 import app from "./app";
 
+process.env.JWT_SECRET = "test-secret";
+
 describe("GET /api/health", () => {
   it("respond 200 and status ok", async () => {
     const res = await request(app).get("/api/health");
@@ -61,5 +63,43 @@ describe("POST /api/transactions", () => {
     });
     expect(res.status).toBe(201);
     expect(typeof res.body.id).toBe("number");
+  });
+});
+
+describe("POST /api/auth/register", () => {
+  it("respond 409 when the email is already registered", async () => {
+    const body = { email: "duplicado@teste.com", password: "senha-forte-123" };
+
+    await request(app).post("/api/auth/register").send(body);
+    const res = await request(app).post("/api/auth/register").send(body);
+
+    expect(res.status).toBe(409);
+  });
+});
+
+describe("POST /api/auth/login", () => {
+  it("returns a token when email and password match", async () => {
+    await request(app)
+      .post("/api/auth/register")
+      .send({ email: "login@teste.com", password: "senha-forte-123" });
+
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "login@teste.com", password: "senha-forte-123" });
+
+    expect(res.status).toBe(200);
+    expect(typeof res.body.token).toBe("string");
+  });
+
+  it("responds 401 when the password is wrong", async () => {
+    await request(app)
+      .post("/api/auth/register")
+      .send({ email: "senha-errada@teste.com", password: "senha-forte-123" });
+
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "senha-errada@teste.com", password: "outra-senha" });
+
+    expect(res.status).toBe(401);
   });
 });

@@ -7,3 +7,9 @@ export type TransactionRow = {
   date: string;
   created_at: string;
 };
+
+export type UserRow = {
+  id: number;
+  email: string;
+  password_hash: string;
+};
