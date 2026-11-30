@@ -13,7 +13,9 @@ db.exec(`
     date TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
-  
+
+  CREATE INDEX IF NOT EXISTS idx_transactions_user_date ON transactions (user_id, date);
+
   CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   email TEXT NOT NULL UNIQUE,
